@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>쌍쌍바가 다시 200원이 된다면? — 로봇공학자 진로체험</title>
+<style>
+:root{
+  --bg:#0a0e1a; --bg2:#05070d;
+  --cyan:#22d3ee; --cyan-dim:rgba(34,211,238,.14);
+  --orange:#fb923c; --orange-dim:rgba(251,146,60,.14);
+  --red:#f87171;
+  --txt:#eaf2fb; --dim:#8aa0b8; --line:#233047;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#000;overflow:hidden;
+  font-family:'Pretendard','Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',sans-serif;
+  color:var(--txt);-webkit-font-smoothing:antialiased;word-break:keep-all}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000}
+#stage{width:1280px;height:720px;position:relative;flex:none;overflow:hidden;background:var(--bg2)}
+
+/* ---------- slide base ---------- */
+.slide{position:absolute;inset:0;padding:64px 88px 84px;display:none;flex-direction:column;
+  background:
+    radial-gradient(1100px 560px at 72% -12%, rgba(34,211,238,.09), transparent 62%),
+    radial-gradient(900px 500px at 8% 112%, rgba(251,146,60,.06), transparent 58%),
+    linear-gradient(#0a0e1a,#05070d)}
+.slide::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(140,170,210,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(140,170,210,.045) 1px,transparent 1px);
+  background-size:64px 64px}
+.slide.active{display:flex;animation:slidein .55s cubic-bezier(.22,.8,.3,1)}
+@keyframes slidein{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+.slide.dark{background:linear-gradient(#04060b,#000)}
+.slide.dark::before{opacity:.18}
+.slide>*{position:relative;z-index:2}
+
+/* ---------- typography ---------- */
+.kicker{font-size:17px;letter-spacing:.28em;color:var(--cyan);font-weight:700;margin-bottom:22px;text-transform:uppercase}
+.kicker .chn{color:var(--dim);font-weight:400;margin-right:14px}
+.h1{font-size:64px;font-weight:900;line-height:1.18;letter-spacing:-.01em}
+.h2{font-size:46px;font-weight:900;line-height:1.25}
+.h3{font-size:32px;font-weight:800;line-height:1.3}
+.body{font-size:26px;line-height:1.6;color:var(--txt)}
+.dimtx{color:var(--dim)}
+.cy{color:var(--cyan)} .or{color:var(--orange)} .rd{color:var(--red)}
+.serif{font-family:'Nanum Myeongjo','Batang','바탕',Georgia,serif}
+.strike{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:4px;color:var(--dim)}
+.center{align-items:center;justify-content:center;text-align:center}
+
+/* ---------- step reveal ---------- */
+.step{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s cubic-bezier(.22,.8,.3,1)}
+.step.on{opacity:1;transform:none}
+.step.pop{transform:scale(.7)}
+.step.pop.on{transform:scale(1);transition-timing-function:cubic-bezier(.3,1.6,.4,1)}
+
+/* ---------- components ---------- */
+.panseo{border:2px dashed rgba(34,211,238,.5);background:rgba(13,20,34,.85);border-radius:18px;
+  padding:26px 44px;display:inline-block;box-shadow:0 0 44px rgba(34,211,238,.12) inset}
+.panseo .plabel{font-size:15px;letter-spacing:.3em;color:var(--dim);margin-bottom:10px}
+.panseo .ptext{font-size:40px;font-weight:900}
+
+.card{background:rgba(16,23,38,.9);border:1px solid var(--line);border-radius:20px;padding:28px 32px}
+.glowc{border-color:rgba(34,211,238,.55);box-shadow:0 0 34px rgba(34,211,238,.14)}
+.glowo{border-color:rgba(251,146,60,.55);box-shadow:0 0 34px rgba(251,146,60,.14)}
+
+.bignum{font-size:96px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* VS layout */
+.vsrow{display:flex;gap:36px;align-items:stretch;justify-content:center}
+.vscard{flex:1;max-width:420px;text-align:center;padding:34px 24px}
+.vscard .face{font-size:110px;line-height:1.1;filter:drop-shadow(0 6px 24px rgba(0,0,0,.6))}
+.vscard .who{font-size:30px;font-weight:800;margin-top:14px}
+.vsmark{align-self:center;font-size:64px;font-weight:900;color:var(--red);text-shadow:0 0 26px rgba(248,113,113,.5)}
+
+/* quote */
+.quote{font-size:50px;line-height:1.55;font-weight:700}
+.quote .qmark{color:var(--cyan);font-size:80px;vertical-align:-14px}
+.attrib{font-size:24px;color:var(--dim);margin-top:36px}
+
+/* timer */
+.timer{width:230px;height:270px;position:relative;cursor:pointer;user-select:none;text-align:center}
+.timer svg{width:230px;height:230px;transform:rotate(-90deg)}
+.timer .tbg{fill:none;stroke:#1b2740;stroke-width:7}
+.timer .tfg{fill:none;stroke:var(--cyan);stroke-width:7;stroke-linecap:round;
+  stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .12s linear}
+.timer .tnum{position:absolute;top:78px;left:0;right:0;font-size:74px;font-weight:900;font-variant-numeric:tabular-nums}
+.timer .tlabel{margin-top:6px;font-size:20px;color:var(--dim)}
+.timer.done .tfg{stroke:var(--orange)}
+.timer.done .tnum{color:var(--orange);animation:flash .5s ease 3}
+@keyframes flash{50%{opacity:.25}}
+
+/* youtube */
+.yt{position:relative;border-radius:16px;overflow:hidden;background:#000;border:1px solid var(--line);
+  cursor:pointer;flex:none;box-shadow:0 12px 44px rgba(0,0,0,.55)}
+.yt,.yt iframe{width:560px;height:315px}
+.yt.sm,.yt.sm iframe{width:480px;height:270px}
+.yt img.thumb{width:100%;height:100%;object-fit:cover;opacity:.85}
+.yt .playbtn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:88px;height:62px;background:rgba(10,14,26,.82);border:2px solid var(--cyan);border-radius:16px;
+  display:flex;align-items:center;justify-content:center;transition:.2s}
+.yt .playbtn::after{content:'';border-style:solid;border-width:14px 0 14px 24px;border-color:transparent transparent transparent var(--cyan)}
+.yt:hover .playbtn{background:rgba(34,211,238,.25);transform:translate(-50%,-50%) scale(1.08)}
+.yt .ytcap{position:absolute;left:0;right:0;bottom:0;padding:12px 16px;font-size:17px;
+  background:linear-gradient(transparent,rgba(0,0,0,.85));color:#cfe3f5}
+.ytext{font-size:16px;color:var(--dim);margin-top:10px}
+.ytext a{color:var(--cyan);text-decoration:none}
+
+/* image + fallback */
+.imgbox{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#0b1120}
+.imgbox img.ai{width:100%;height:100%;object-fit:cover;display:block}
+.imgbox .fallback{display:none;width:100%;height:100%;align-items:center;justify-content:center}
+.imgbox.noimg .fallback{display:flex}
+.imgbox.noimg img.ai{display:none}
+img.bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.34;z-index:0}
+
+/* SVG helpers */
+.drawpath{stroke-dasharray:1;stroke-dashoffset:1}
+.drawpath.go{transition:stroke-dashoffset 1.6s ease;stroke-dashoffset:0}
+.bar{transform:scaleX(0);transform-origin:left;transition:transform 1.2s cubic-bezier(.22,.8,.3,1)}
+.bar.go{transform:scaleX(1)}
+
+/* flip (사람→로봇) */
+.flip{perspective:600px}
+.flip .inner{position:relative;transition:transform .7s cubic-bezier(.3,1.3,.4,1);transform-style:preserve-3d;display:block}
+.flip.on .inner{transform:rotateY(180deg)}
+.flip .a,.flip .b{backface-visibility:hidden;display:block}
+.flip .b{position:absolute;inset:0;transform:rotateY(180deg)}
+
+/* factory row (쌍쌍바 공정) */
+.procrow{display:flex;gap:20px;justify-content:center}
+.proc{flex:1;max-width:200px;text-align:center;padding:22px 10px 20px}
+.proc .pe{font-size:58px}
+.proc .pn{font-size:21px;font-weight:700;margin-top:10px}
+.proc .worker{font-size:46px;margin-top:12px;height:58px}
+
+/* industrial revolution row */
+.revrow{display:flex;gap:18px;align-items:flex-end;justify-content:center}
+.rev{text-align:center;padding:24px 14px;width:190px}
+.rev .re{font-size:54px}
+.rev .rn{font-size:20px;font-weight:800;margin-top:12px}
+.rev .rd2{font-size:16px;color:var(--dim);margin-top:4px}
+.rev.hero{width:250px;padding:34px 14px;border-color:var(--cyan);
+  box-shadow:0 0 44px rgba(34,211,238,.22);background:rgba(17,30,46,.95)}
+.rev.hero .re{font-size:78px}
+.rev.hero .rn{font-size:26px;color:var(--cyan)}
+
+/* dawn slide */
+.slide.dawn{background:linear-gradient(180deg,#050a18 0%,#0a1330 44%,#27305e 72%,#7a5a6e 92%,#c78a6d 100%)}
+.slide.dawn::before{opacity:0}
+.stars{position:absolute;inset:0;z-index:1;pointer-events:none}
+.stars i{position:absolute;width:3px;height:3px;background:#dbe9ff;border-radius:50%;animation:tw 3s infinite}
+@keyframes tw{50%{opacity:.15}}
+
+/* robot grid bg */
+.botgrid{position:absolute;inset:0;z-index:0;display:flex;flex-wrap:wrap;align-content:center;
+  justify-content:center;gap:26px;font-size:44px;opacity:.14;filter:grayscale(.4)}
+
+/* celebration */
+.confetti span{display:inline-block;animation:popc .7s cubic-bezier(.3,1.6,.4,1)}
+@keyframes popc{from{transform:scale(0) rotate(-30deg)}to{transform:scale(1)}}
+
+/* arrows / flow */
+.flow{display:flex;flex-direction:column;gap:14px}
+.fstep{display:flex;align-items:center;gap:18px}
+.fstep .fnum{flex:none;width:52px;height:52px;border-radius:50%;border:2px solid var(--cyan);
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;color:var(--cyan)}
+.fstep .ftx{font-size:27px;font-weight:700}
+.fstep .fsub{font-size:19px;color:var(--dim);font-weight:400}
+
+/* 감지·생각·행동 3색 (게임 파트) */
+.c-sense{color:var(--orange)} .c-think{color:#60a5fa} .c-act{color:#4ade80}
+.glowb{border-color:rgba(96,165,250,.55);box-shadow:0 0 34px rgba(96,165,250,.14)}
+.glowg{border-color:rgba(74,222,128,.55);box-shadow:0 0 34px rgba(74,222,128,.14)}
+.glowr{border-color:rgba(248,113,113,.55);box-shadow:0 0 30px rgba(248,113,113,.12)}
+.tag{font-size:16px;letter-spacing:.22em;font-weight:800;display:block;margin-bottom:10px;text-transform:uppercase}
+.dlist{display:flex;flex-direction:column;gap:24px}
+.dlist li{list-style:none;position:relative;padding-left:36px;font-size:27px;line-height:1.55;color:var(--txt2,#cdd8ec)}
+.dlist li::before{content:'';position:absolute;left:2px;top:15px;width:11px;height:11px;
+  background:var(--orange);transform:rotate(45deg);box-shadow:0 0 9px rgba(251,146,60,.55)}
+
+/* HUD */
+#hud{position:absolute;left:0;right:0;bottom:0;z-index:50;pointer-events:none}
+#pbar{height:5px;background:#131c2e}
+#pfill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--orange));transition:width .35s ease}
+#hudrow{display:flex;justify-content:space-between;align-items:center;padding:10px 26px 12px;font-size:16px;color:#5c7089}
+#cue{max-width:840px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}
+body.showcue #cue{display:block}
+#cue b{color:#8fb4d8;font-weight:700}
+#pageno{font-variant-numeric:tabular-nums;letter-spacing:.1em}
+#navbtns{position:absolute;right:18px;bottom:44px;z-index:60;display:flex;gap:10px}
+#navbtns button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(14,20,34,.85);color:#9db4cc;font-size:20px;cursor:pointer}
+#navbtns button:hover{border-color:var(--cyan);color:var(--cyan)}
+.keyhint{font-size:17px;color:#54677f;margin-top:44px;letter-spacing:.02em}
+.keyhint b{color:#7f97b2;font-weight:700}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+
+<!-- ================= S1 타이틀 ================= -->
+<section class="slide" data-cue="인사 → '오늘은 스트레스 없이, 게임하고 로봇 만들며 재미있게!'">
+  <div style="display:flex;height:100%;gap:60px;align-items:center">
+    <div style="flex:1.25">
+      <div class="kicker">로봇공학자 진로체험 · 1교시</div>
+      <div class="h1" style="font-size:76px">쌍쌍바가 다시<br><span class="or">200원</span>이 된다면?</div>
+      <div class="body dimtx" style="margin-top:28px;font-size:28px">AI와 피지컬 로봇이 바꿀 10년 후 세상</div>
+      <div class="keyhint"><b>→ / Space</b> 다음 &nbsp;·&nbsp; <b>←</b> 이전 &nbsp;·&nbsp; <b>F</b> 전체화면 &nbsp;·&nbsp; <b>C</b> 강사 큐 표시</div>
+    </div>
+    <div class="imgbox" style="flex:1;height:520px">
+      <img class="ai" src="img_20260112103823_86d6a021.jpg" alt="" onerror="this.parentElement.classList.add('noimg')">
+      <div class="fallback">
+        <svg width="330" height="440" viewBox="0 0 220 300">
+          <defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#22d3ee" stop-opacity=".9"/><stop offset="1" stop-color="#22d3ee" stop-opacity=".25"/></linearGradient></defs>
+          <g fill="none" stroke="url(#rg)" stroke-width="4" stroke-linecap="round">
+            <rect x="72" y="28" width="76" height="64" rx="20"/>
+            <circle cx="94" cy="60" r="7" fill="#22d3ee" stroke="none"/>
+            <circle cx="126" cy="60" r="7" fill="#22d3ee" stroke="none"/>
+            <line x1="110" y1="10" x2="110" y2="28"/><circle cx="110" cy="8" r="4" fill="#fb923c" stroke="none"/>
+            <rect x="64" y="104" width="92" height="98" rx="22"/>
+            <circle cx="110" cy="150" r="16" stroke="#fb923c"/>
+            <line x1="52" y1="118" x2="30" y2="180"/><circle cx="28" cy="192" r="10"/>
+            <line x1="168" y1="118" x2="190" y2="180"/><circle cx="192" cy="192" r="10"/>
+            <line x1="88" y1="214" x2="84" y2="272"/><line x1="132" y1="214" x2="136" y2="272"/>
+            <line x1="70" y1="280" x2="96" y2="280"/><line x1="124" y1="280" x2="150" y2="280"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S2 새 도입부 ================= -->
+<section class="slide" data-cue="'이것만 꼭 전달하고 재미있게 갑니다' — 진지한 톤 한 번">
+  <div class="kicker"><span class="chn">INTRO</span>시작 전에, 딱 하나만</div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:34px">
+    <div class="h2">여러분이 <span class="cy">대학교에 갈 즈음</span>에는,</div>
+    <div class="h2 step">지금의 많은 직업이 <span class="rd">사라질 수도</span> 있습니다.</div>
+    <div class="step pop" style="margin-top:16px">
+      <div class="panseo"><div class="plabel">앞으로 올 수 있는 시대</div>
+        <div class="ptext">『 직업을 <span class="or">취미처럼</span> 』</div></div>
+    </div>
+    <div class="h3 step" style="margin-top:10px">그 변화의 핵심이 바로 — <span class="cy" style="font-size:44px;font-weight:900">로봇</span> 입니다.</div>
+  </div>
+</section>
+
+<!-- ================= S3 세기의 대결 VS ================= -->
+<section class="slide" data-cue="'누가 이겼을 것 같아요?' — 손들게 하고 양쪽 다 받기">
+  <img class="bgimg" src="images/s03_versus.png" alt="" onerror="this.remove()">
+  <div class="kicker"><span class="chn">CH 01</span>세기의 대결 — 올해 미국에서 실제로 있었던 일</div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    <div class="vsrow">
+      <div class="card glowo vscard"><div class="face">🧑</div><div class="who or">인간 인턴</div><div class="dimtx" style="font-size:20px;margin-top:6px">한 명</div></div>
+      <div class="vsmark">VS</div>
+      <div class="card glowc vscard"><div class="face">🤖</div><div class="who cy">F.03 로봇</div><div class="dimtx" style="font-size:20px;margin-top:6px">한 대 (피규어 AI)</div></div>
+    </div>
+    <div style="text-align:center;margin-top:44px">
+      <div class="h3">종목 : <span class="or">택배 분류</span> &nbsp;·&nbsp; 제한시간 : <span class="cy">10시간</span></div>
+      <div class="h2 step" style="margin-top:30px">누가 이겼을까요?</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S4 결과 공개 ================= -->
+<section class="slide" data-cue="숫자 카운트업 → '인간 승리! 박수!' 유도">
+  <div class="kicker"><span class="chn">CH 01</span>대결 결과</div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    <div class="vsrow step">
+      <div class="card glowo vscard">
+        <div class="who or">인간 인턴</div>
+        <div class="bignum or" data-count="12924">0</div>
+        <div class="dimtx" style="font-size:20px">개 분류</div>
+      </div>
+      <div class="vsmark" style="font-size:40px;color:var(--dim)">—</div>
+      <div class="card glowc vscard">
+        <div class="who cy">F.03 로봇</div>
+        <div class="bignum cy" data-count="12732">0</div>
+        <div class="dimtx" style="font-size:20px">개 분류</div>
+      </div>
+    </div>
+    <div class="step pop" style="text-align:center;margin-top:46px">
+      <div class="h1 confetti"><span>🎉</span> <span class="or">인간 승리!</span> <span>🎉</span></div>
+      <div class="body dimtx" style="margin-top:14px">딱 <b class="or">192개</b> 차이 — 박수!</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S5 반전 ================= -->
+<section class="slide" data-cue="목소리 낮추고 — '그런데… 이야기가 끝난 게 아니에요'">
+  <div class="kicker"><span class="chn">CH 01</span>그런데… 이야기가 끝난 게 아닙니다</div>
+  <div style="flex:1;display:flex;gap:44px;align-items:center">
+    <div style="flex:1;display:flex;flex-direction:column;gap:22px">
+      <div class="card step" style="border-color:rgba(248,113,113,.5)">
+        <div class="h3 rd">🧑 인간 인턴</div>
+        <div class="body" style="margin-top:8px">10시간 뒤, <b class="rd">팔이 완전히 망가져서</b><br>더 이상 움직일 수 없었다</div>
+      </div>
+      <div class="card glowc step">
+        <div class="h3 cy">🤖 로봇은?</div>
+        <div style="display:flex;gap:34px;margin-top:14px">
+          <div><div class="bignum cy" style="font-size:62px" data-count="200">0</div><div class="dimtx">시간 무정지</div></div>
+          <div><div class="bignum cy" style="font-size:62px" data-count="249558">0</div><div class="dimtx">개 분류</div></div>
+          <div><div class="bignum cy" style="font-size:62px">0</div><div class="dimtx">번의 고장</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="yt sm" data-id="-tsdpUOPsNQ" data-cap="▶ 실제 영상 — Figure 로봇의 무정지 자율 근무"></div>
+      <div class="ytext">유튜브 라이브로 전 세계에 생중계된 실제 장면 · <a href="https://www.youtube.com/watch?v=-tsdpUOPsNQ" target="_blank">새 탭에서 열기</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S6 CEO 인용 ================= -->
+<section class="slide dark center" data-cue="⭐ 읽고 나서 잠깐 '정적' — 3초 세기">
+  <div style="max-width:1000px">
+    <div class="quote serif step"><span class="qmark">“</span>이것이 인간이 <span style="color:#9db4cc">(힘으로)</span> 이기는<br><span class="cy">마지막 순간</span>이 될 것이다<span class="qmark">”</span></div>
+    <div class="attrib step">— 피규어 AI CEO, 브렛 애드콕</div>
+  </div>
+</section>
+
+<!-- ================= S7 낙차 전환: 쌍쌍바 등장 ================= -->
+<section class="slide" data-cue="'쌍쌍바 좋아하는 사람?' 손들게 하고 한 명 지목">
+  <div class="kicker"><span class="chn">CH 01</span>그런데, 이 이야기가 여러분과 무슨 상관일까요?</div>
+  <div style="flex:1;display:flex;gap:60px;align-items:center">
+    <div style="flex:1.2">
+      <div class="h2">이 대결이…<br>여러분 <span class="or">인생</span>이랑 무슨 상관일까요?</div>
+      <div class="h3 step" style="margin-top:40px">상관이 <b class="cy">아주 많습니다.</b></div>
+      <div class="h2 step" style="margin-top:40px">그 설명은, 엉뚱하게도 —<br><span class="or">쌍쌍바</span>에서 시작합니다 🍦</div>
+    </div>
+    <div class="imgbox step pop" style="flex:.8;height:440px">
+      <img class="ai" src="images/s07_icecream.png" alt="" onerror="this.parentElement.classList.add('noimg')">
+      <div class="fallback">
+        <svg width="240" height="380" viewBox="0 0 160 260">
+          <defs><linearGradient id="ig" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fdba74"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs>
+          <rect x="30" y="14" width="100" height="170" rx="26" fill="url(#ig)"/>
+          <line x1="80" y1="26" x2="80" y2="172" stroke="#7c2d12" stroke-width="5" stroke-dasharray="10 8"/>
+          <rect x="52" y="184" width="14" height="62" rx="7" fill="#d6b48a"/>
+          <rect x="94" y="184" width="14" height="62" rx="7" fill="#d6b48a"/>
+          <circle cx="56" cy="52" r="6" fill="#fff" opacity=".55"/><circle cx="104" cy="80" r="4" fill="#fff" opacity=".4"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S8 가격 퀴즈 ================= -->
+<section class="slide" data-cue="'지금 얼마?' 답 받기 → '선생님 때는?' 뜸들이고 공개 ('에이~' 하면 '검색해봐도 돼요!')">
+  <div class="kicker"><span class="chn">CH 01</span>충격적인 사실 하나</div>
+  <div style="flex:1;display:flex;gap:50px;align-items:center">
+    <div style="flex:1">
+      <div class="h3 dimtx">쌍쌍바, 지금 얼마일까요?</div>
+      <div class="bignum step" style="font-size:84px;margin-top:6px">1,500<span style="font-size:44px">원</span></div>
+      <div class="h3 dimtx step" style="margin-top:34px">그런데 선생님이 여러분 나이였을 때는…</div>
+      <div class="step pop" style="margin-top:10px">
+        <div class="panseo" style="border-color:rgba(251,146,60,.6)">
+          <div class="ptext" style="font-size:84px;color:var(--orange)">200원</div></div>
+      </div>
+    </div>
+    <div class="step" style="flex:1.1">
+      <svg viewBox="0 0 520 340" style="width:100%">
+        <line x1="50" y1="290" x2="500" y2="290" stroke="#2a3a55" stroke-width="2"/>
+        <line x1="50" y1="290" x2="50" y2="30" stroke="#2a3a55" stroke-width="2"/>
+        <path class="drawpath" pathLength="1" d="M70 268 C 190 262, 300 220, 360 160 S 460 66, 480 56"
+              fill="none" stroke="#fb923c" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="70" cy="268" r="8" fill="#fb923c"/>
+        <circle cx="480" cy="56" r="8" fill="#fb923c"/>
+        <text x="70" y="318" fill="#8aa0b8" font-size="20" text-anchor="middle">그때</text>
+        <text x="480" y="318" fill="#8aa0b8" font-size="20" text-anchor="middle">2026년</text>
+        <text x="86" y="248" fill="#fdba74" font-size="24" font-weight="700">200원</text>
+        <text x="466" y="40" fill="#fdba74" font-size="26" font-weight="800" text-anchor="end">1,500원</text>
+        <text x="270" y="130" fill="#8aa0b8" font-size="21" transform="rotate(-20 270 130)">7.5배 ↑</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S9 미션 1: 토론 ================= -->
+<section class="slide" data-cue="10초 후 2~3명 답 받기 (물가·돈 가치…) → '다 좋은 답!' / 돌발 '돈 많이 찍어서요?' → '날카롭다! 오늘은 월급 부분에 집중'">
+  <div class="kicker"><span class="chn">MISSION 01</span>첫 번째 미션</div>
+  <div style="flex:1;display:flex;gap:60px;align-items:center">
+    <div style="flex:1.3">
+      <div class="h2">왜 <span class="or">200원</span>짜리가<br><span class="or">1,500원</span>이 됐을까?</div>
+      <div class="body dimtx" style="margin-top:30px">옆 사람과 <b class="cy">10초</b>만 이야기해 보세요.</div>
+      <div class="body step" style="margin-top:36px">오늘은 이 질문 하나로,<br>여러분의 <b class="cy">10년 후 미래</b>까지 갑니다.<br><span class="dimtx" style="font-size:22px">아이스크림 하나로 여러분 직업까지 가요. 진짜예요.</span></div>
+    </div>
+    <div class="step" style="flex:none">
+      <div class="timer" data-timer="10"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S10 내 타임라인 (판서) ================= -->
+<section class="slide" data-cue="'여러분 지금 몇 살이죠?' — 학년 확인하고 연도 짚어주기">
+  <div class="kicker"><span class="chn">CH 01</span>이건 '미래 이야기'가 아니라 '여러분 이야기'</div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    <svg viewBox="0 0 1100 120" style="width:100%">
+      <line x1="40" y1="60" x2="1060" y2="60" stroke="#2a3a55" stroke-width="4"/>
+      <circle cx="120" cy="60" r="13" fill="#8aa0b8"/>
+      <circle cx="520" cy="60" r="15" fill="#22d3ee"/>
+      <circle cx="960" cy="60" r="17" fill="#fb923c"/>
+    </svg>
+    <div style="display:flex;margin-top:-6px">
+      <div style="width:26%;text-align:center">
+        <div class="h3">2026 <span class="dimtx" style="font-size:22px">지금</span></div>
+        <div class="body dimtx">중학생 🙋</div>
+      </div>
+      <div style="width:36%;text-align:center" class="step">
+        <div class="h3 cy">2027 <span class="dimtx" style="font-size:22px">내년</span></div>
+        <div class="body">여러분 = <b class="cy">고등학생</b><br><span class="dimtx" style="font-size:21px">사람처럼 걷고 일하는 로봇,<br>공장 밖으로 판매 시작</span></div>
+      </div>
+      <div style="width:38%;text-align:center" class="step">
+        <div class="h3 or">2035</div>
+        <div class="body">여러분 = <b class="or">첫 취업</b><br><span class="dimtx" style="font-size:21px">로봇이 1년에 <b>200만 대</b>씩<br>쏟아지는 바로 그 해</span></div>
+      </div>
+    </div>
+    <div class="step" style="text-align:center;margin-top:52px">
+      <div class="panseo"><div class="ptext">2027년 = 고등학생 &nbsp;/&nbsp; 2035년 = 첫 취업</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S11 쌍쌍바 해부 ================= -->
+<section class="slide" data-cue="'쌍쌍바에 뭐가 들어있죠?' — 학생 답 받으면서 하나씩 공개">
+  <div class="kicker"><span class="chn">CH 02</span>쌍쌍바 해부하기 — 가격의 비밀</div>
+  <div class="h2" style="text-align:center">쌍쌍바 하나에 뭐가 들어있을까?</div>
+  <div class="procrow" style="flex:1;align-items:center;margin-top:10px">
+    <div class="card proc step pop"><div class="pe">🍫</div><div class="pn">초콜릿</div></div>
+    <div class="card proc step pop"><div class="pe">🥢</div><div class="pn">나무 막대</div></div>
+    <div class="card proc step pop"><div class="pe">📦</div><div class="pn">포장지</div></div>
+    <div class="card proc step pop"><div class="pe">🏭</div><div class="pn">공장 제조</div></div>
+    <div class="card proc step pop"><div class="pe">🚚</div><div class="pn">트럭 배달</div></div>
+  </div>
+  <div class="step" style="text-align:center;margin-bottom:14px">
+    <div class="h3">이게 전부… <span class="or">돈</span>입니다 💰</div>
+  </div>
+</section>
+
+<!-- ================= S12 누가 만들죠? ================= -->
+<section class="slide" data-cue="'카카오는 누가 따죠? 막대는 누가 깎죠?' — '사람! 사람! 사람!' 나오게">
+  <div class="kicker"><span class="chn">CH 02</span>그런데… 이걸 전부 누가 하죠?</div>
+  <div class="procrow" style="margin-top:6px">
+    <div class="card proc"><div class="pe">🍫</div><div class="pn dimtx">카카오 따기</div><div class="worker step pop" data-chain="worker">👨</div></div>
+    <div class="card proc"><div class="pe">🥢</div><div class="pn dimtx">막대 깎기</div><div class="worker step pop" data-chain="worker">👩</div></div>
+    <div class="card proc"><div class="pe">📦</div><div class="pn dimtx">포장하기</div><div class="worker step pop" data-chain="worker">🧑</div></div>
+    <div class="card proc"><div class="pe">🏭</div><div class="pn dimtx">기계 돌리기</div><div class="worker step pop" data-chain="worker">👷</div></div>
+    <div class="card proc"><div class="pe">🚚</div><div class="pn dimtx">트럭 몰기</div><div class="worker step pop" data-chain="worker">🧔</div></div>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:26px">
+    <div class="step pop">
+      <div class="panseo"><div class="plabel">가격의 비밀</div>
+        <div class="ptext">쌍쌍바 가격 = 숨어있는 <span class="or">수백 명의 월급</span></div></div>
+    </div>
+    <div class="body dimtx step" style="text-align:center">사람 월급은 계속 오른다 → 그래서 물건값도 계속 오른다 📈</div>
+  </div>
+</section>
+
+<!-- ================= S13 로봇 교체 ================= -->
+<section class="slide" data-cue="'로봇은 월급 달라고 할까요?' '피곤해요 퇴근할게요 할까요?' — '아니요!' 유도">
+  <img class="bgimg" src="images/s13_robot_farm.png" alt="" onerror="this.remove()">
+  <div class="kicker"><span class="chn">CH 03</span>대반전 — 만약, 로봇이 한다면?</div>
+  <div class="procrow" style="margin-top:6px">
+    <div class="card proc"><div class="pe">🍫</div><div class="worker flip step" data-chain="robot"><span class="inner"><span class="a">👨</span><span class="b">🤖</span></span></div></div>
+    <div class="card proc"><div class="pe">🥢</div><div class="worker flip step" data-chain="robot"><span class="inner"><span class="a">👩</span><span class="b">🤖</span></span></div></div>
+    <div class="card proc"><div class="pe">📦</div><div class="worker flip step" data-chain="robot"><span class="inner"><span class="a">🧑</span><span class="b">🤖</span></span></div></div>
+    <div class="card proc"><div class="pe">🏭</div><div class="worker flip step" data-chain="robot"><span class="inner"><span class="a">👷</span><span class="b">🤖</span></span></div></div>
+    <div class="card proc"><div class="pe">🚚</div><div class="worker flip step" data-chain="robot"><span class="inner"><span class="a">🧔</span><span class="b">🤖</span></span></div></div>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:24px">
+    <div class="step" style="display:flex;gap:28px;text-align:center">
+      <div class="card"><div class="h3">월급 <span class="rd">✕</span></div></div>
+      <div class="card"><div class="h3">"퇴근할게요" <span class="rd">✕</span></div></div>
+      <div class="card"><div class="h3">주말·밤샘 <span class="cy">⭕</span></div></div>
+    </div>
+    <div class="body step" style="text-align:center">인간은 10시간 만에 팔이 망가졌지만,<br>로봇은 <b class="cy">200시간</b>을 쉬지 않고 일했죠. <span class="dimtx">— 바로 그 이야기예요.</span></div>
+  </div>
+</section>
+
+<!-- ================= S14 로봇 740 vs 직원 660 ================= -->
+<section class="slide" data-cue="'사람보다 로봇이 많은 회사가 이미 지구에 있다' — 영상은 시간 되면 재생">
+  <div class="kicker"><span class="chn">CH 03</span>이미 존재하는 회사 — 피규어 AI</div>
+  <div style="flex:1;display:flex;gap:52px;align-items:center">
+    <div style="flex:1.1">
+      <div style="margin-bottom:8px"><span class="h3 cy">🤖 일하는 로봇</span> <span class="bignum cy" style="font-size:56px" data-count="740">0</span><span class="dimtx">대</span></div>
+      <div style="height:34px;border-radius:8px;background:var(--cyan);width:100%" class="bar"></div>
+      <div style="margin:26px 0 8px"><span class="h3 or">👔 직원</span> <span class="bignum or" style="font-size:56px" data-count="660">0</span><span class="dimtx">명</span></div>
+      <div style="height:34px;border-radius:8px;background:var(--orange);width:89%" class="bar"></div>
+      <div class="card step" style="margin-top:36px">
+        <div class="body serif">"새벽 2시든, 주말이든, 크리스마스든 —<br>로봇은 <b class="cy">멈추지 않는다</b>"</div>
+        <div class="dimtx" style="font-size:19px;margin-top:8px">— 피규어 AI CEO</div>
+      </div>
+    </div>
+    <div style="flex:none">
+      <div class="yt sm" data-id="Eu5mYMavctM" data-cap="▶ Introducing Figure 03 (피규어 공식)"></div>
+      <div class="ytext"><a href="https://www.youtube.com/watch?v=Eu5mYMavctM" target="_blank">새 탭에서 열기</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S15 피지컬 로봇 (판서) ================= -->
+<section class="slide" data-cue="⭐ 다 같이 따라 말하기 — '피지컬 로봇!' (2교시 게임의 핵심 개념)">
+  <div class="kicker"><span class="chn">CH 03</span>핵심 단어 ①</div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:36px">
+    <div style="display:flex;align-items:center;gap:26px">
+      <div class="card glowc" style="text-align:center;width:250px">
+        <div style="font-size:58px">🦾</div><div class="h3" style="margin-top:8px">로봇의 몸</div>
+        <div class="dimtx" style="font-size:20px;margin-top:6px">센서(눈·귀)<br>액추에이터(팔·다리)</div>
+      </div>
+      <div class="h1 dimtx">+</div>
+      <div class="card glowo" style="text-align:center;width:270px">
+        <div style="font-size:58px">🧠</div><div class="h3" style="margin-top:8px">AI 두뇌</div>
+        <div class="dimtx" style="font-size:20px;margin-top:6px">스스로 생각하고<br>더 빠른 방법도 찾아냄</div>
+      </div>
+      <div class="h1 dimtx">=</div>
+      <div class="step pop">
+        <div class="panseo" style="padding:34px 40px"><div class="ptext" style="font-size:46px">피지컬<br>로봇</div></div>
+      </div>
+    </div>
+    <div class="h2 step" style="text-align:center">다 같이 한번 — <span class="cy">"피지컬 로봇!"</span> 📢</div>
+  </div>
+</section>
+
+<!-- ================= S16 산업혁명 타임라인 ================= -->
+<section class="slide" data-cue="'그때마다 세상이 뒤집어졌다 — 이번엔 더 크다. 왜? 스스로 생각하고 스스로 움직이니까'">
+  <div class="kicker"><span class="chn">CH 03</span>세상을 뒤집은 순간들</div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:44px">
+    <div class="revrow">
+      <div class="card rev step pop"><div class="re">🚂</div><div class="rn">1차 산업혁명</div><div class="rd2">증기기관</div></div>
+      <div class="card rev step pop"><div class="re">💡</div><div class="rn">2차</div><div class="rd2">전기</div></div>
+      <div class="card rev step pop"><div class="re">💻</div><div class="rn">3차</div><div class="rd2">컴퓨터</div></div>
+      <div class="card rev step pop"><div class="re">🌐</div><div class="rn">4차</div><div class="rd2">인터넷 · AI</div></div>
+      <div class="card rev hero step pop"><div class="re">🤖</div><div class="rn">피지컬 로봇</div><div class="rd2" style="color:#7dd3fc">그보다 더 큰 변화</div></div>
+    </div>
+    <div class="h3 step" style="text-align:center">지금까지 기계는 사람이 조종했지만, 이제는<br><span class="cy">스스로 생각하고, 스스로 움직이는 일꾼</span>입니다.</div>
+  </div>
+</section>
+
+<!-- ================= S17 디플레이션 (판서) ================= -->
+<section class="slide" data-cue="퀴즈 → '내려가요!' 유도 → 포켓몬 카드 비유 → 다 같이 '디플레이션!'">
+  <div class="kicker"><span class="chn">CH 03</span>핵심 단어 ② — 퀴즈</div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:32px">
+    <div class="h2" style="text-align:center">로봇이 밤새 쌍쌍바를 찍어내서<br>물건이 <span class="cy">넘쳐나면</span>, 가격은? 🤔</div>
+    <div class="step" style="display:flex;gap:30px;justify-content:center">
+      <div class="card" style="text-align:center;width:300px">
+        <div style="font-size:52px">🃏🃏🃏</div><div class="h3" style="margin-top:8px">흔한 카드</div>
+        <div class="h3 cy">= 싸다 ↓</div>
+      </div>
+      <div class="card" style="text-align:center;width:300px">
+        <div style="font-size:52px">✨🃏✨</div><div class="h3" style="margin-top:8px">희귀 카드</div>
+        <div class="h3 or">= 비싸다 ↑</div>
+      </div>
+    </div>
+    <div class="step pop" style="text-align:center">
+      <div class="panseo"><div class="plabel">물건이 넘쳐나면 가격이 내려가는 것</div>
+        <div class="ptext">『 디플레이션 』</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S18 로봇값 폭락 ================= -->
+<section class="slide" data-cue="'심지어 로봇 가격 자체도 뚝뚝 떨어지는 중' — 영상 잠깐 재생 (재주넘는 로봇)">
+  <div class="kicker"><span class="chn">CH 03</span>로봇 가격도 뚝뚝 떨어지는 중</div>
+  <div style="flex:1;display:flex;gap:52px;align-items:center">
+    <div style="flex:1">
+      <div class="h3 dimtx">몇 년 전, 휴머노이드 로봇 한 대</div>
+      <div class="bignum strike" style="font-size:72px">1억 원+</div>
+      <div class="h3 dimtx step" style="margin-top:26px">지금, 중국에서 나온 휴머노이드</div>
+      <div class="bignum cy step pop" style="font-size:96px">590만 원</div>
+      <div class="body step" style="margin-top:26px">로봇이 싸질수록 → 로봇이 만드는 물건은 <b class="cy">더</b> 싸진다</div>
+    </div>
+    <div style="flex:none">
+      <div class="yt sm" data-id="v1Q4Su54iho" data-cap="▶ Unitree R1 — $5,900 휴머노이드 (공식)"></div>
+      <div class="ytext"><a href="https://www.youtube.com/watch?v=v1Q4Su54iho" target="_blank">새 탭에서 열기</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S19 챕터 결론 ================= -->
+<section class="slide" data-cue="'여러분이 어른이 될 때쯤엔…' — 그래프가 다시 내려온다">
+  <div class="kicker"><span class="chn">CH 03</span>그래서, 결론은</div>
+  <div style="flex:1;display:flex;gap:50px;align-items:center">
+    <div style="flex:1">
+      <div class="h2">여러분이 어른이 될 때쯤엔…<br><span class="or">쌍쌍바가 다시 200원</span>이<br>될 수도 있다는 것! 🍦</div>
+    </div>
+    <div class="step" style="flex:1.1">
+      <svg viewBox="0 0 520 340" style="width:100%">
+        <line x1="50" y1="290" x2="500" y2="290" stroke="#2a3a55" stroke-width="2"/>
+        <line x1="50" y1="290" x2="50" y2="30" stroke="#2a3a55" stroke-width="2"/>
+        <path d="M70 268 C 190 262, 300 220, 360 160 S 460 66, 480 56" fill="none" stroke="#475569" stroke-width="4" stroke-dasharray="2 8"/>
+        <path class="drawpath" pathLength="1" d="M480 56 C 440 120, 340 210, 240 246 S 110 268, 80 270"
+              fill="none" stroke="#22d3ee" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="480" cy="56" r="8" fill="#8aa0b8"/>
+        <circle cx="80" cy="270" r="9" fill="#22d3ee"/>
+        <text x="466" y="40" fill="#8aa0b8" font-size="22" text-anchor="end">1,500원 (지금)</text>
+        <text x="100" y="250" fill="#7dd3fc" font-size="26" font-weight="800">200원?</text>
+        <text x="300" y="150" fill="#8aa0b8" font-size="20" transform="rotate(28 300 150)">로봇이 만들면 ↓</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S20 전문가의 무기 ================= -->
+<section class="slide" data-cue="'에이, 공부 잘해서 의사 되면 되잖아요?' — 미안하지만 두 번째 충격">
+  <div class="kicker"><span class="chn">CH 04</span>두 번째 충격 — 전문가도 안전하지 않다</div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:30px">
+    <div style="display:flex;gap:26px;justify-content:center">
+      <div class="card" style="text-align:center;width:210px"><div style="font-size:56px">🩺</div><div class="h3">의사</div></div>
+      <div class="card" style="text-align:center;width:210px"><div style="font-size:56px">⚖️</div><div class="h3">변호사</div></div>
+      <div class="card" style="text-align:center;width:210px"><div style="font-size:56px">🧾</div><div class="h3">세무사</div></div>
+      <div style="align-self:center" class="h3 dimtx">→ 무기는? <b style="color:var(--txt)">지식 · 정보</b> 🧠</div>
+    </div>
+    <div class="card glowc step" style="max-width:900px;margin:0 auto;text-align:center">
+      <div class="h3 cy">그런데 AI는?</div>
+      <div class="body" style="margin-top:10px">전 세계 <b>법률책</b>을 다 읽었고, 전 세계 <b>의학 논문</b>을 다 외웠고,<br>심지어 <b class="cy">1초 만에</b> 찾아냅니다.</div>
+    </div>
+    <div class="h3 step" style="text-align:center">"정보를 많이 <span class="strike">아는 것</span>"만으로 돈 버는 시대는, 끝나가고 있어요.</div>
+  </div>
+</section>
+
+<!-- ================= S21 오렌지 주스 ================= -->
+<section class="slide" data-cue="'요즘 오렌지 주스 광고 본 사람?' — 아무도 안 듦 → 왜 사라졌을까?">
+  <div class="kicker"><span class="chn">CH 04</span>비슷한 일이 이미 있었다</div>
+  <div style="flex:1;display:flex;gap:56px;align-items:center">
+    <div style="flex:none">
+      <svg width="380" height="330" viewBox="0 0 380 330">
+        <rect x="20" y="20" width="340" height="240" rx="24" fill="#101726" stroke="#233047" stroke-width="3"/>
+        <rect x="40" y="40" width="300" height="200" rx="12" fill="#0b1120"/>
+        <text x="190" y="120" text-anchor="middle" font-size="64">🍊🧃</text>
+        <text x="190" y="175" text-anchor="middle" font-size="26" fill="#fdba74" font-weight="800">"생과일 100%! 건강에 좋아요!"</text>
+        <text x="190" y="210" text-anchor="middle" font-size="18" fill="#8aa0b8">— 옛날 TV 광고 —</text>
+        <rect x="160" y="262" width="60" height="20" fill="#1a2438"/>
+        <rect x="110" y="284" width="160" height="14" rx="7" fill="#1a2438"/>
+        <circle cx="330" cy="55" r="6" fill="#f87171"/>
+      </svg>
+    </div>
+    <div style="flex:1">
+      <div class="h3">요즘 이 광고, 왜 <span class="rd">사라졌을까요?</span></div>
+      <div class="body step" style="margin-top:26px">모두가 알게 됐거든요 —<br>주스에 <b class="or">설탕이 엄청</b> 들어있다는 걸.</div>
+      <div class="body step" style="margin-top:22px"><b>모두가 정보를 알게 되면, 광고로 속일 수 없다.</b></div>
+      <div class="step pop" style="margin-top:30px">
+        <div class="panseo"><div class="ptext" style="font-size:34px">AI 시대 = <span class="cy">정보 독점</span>이 사라지는 시대</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S22 좋은 소식 ================= -->
+<section class="slide center" data-cue="톤 전환 — '좋은 소식도 있어요' 밝게">
+  <div class="kicker" style="text-align:center"><span class="chn">CH 04</span>좋은 소식도 있어요</div>
+  <div style="font-size:120px;margin-bottom:20px">🌍</div>
+  <div class="h2" style="max-width:980px">병원도 학교도 부족한 나라에서도,<br><span class="cy">AI만 있으면</span> 치료법을 알고 농사법을 배웁니다.</div>
+  <div class="h3 step" style="margin-top:38px;color:var(--orange)">전 세계가 같이 잘살게 될 기회이기도 한 거죠. ✨</div>
+</section>
+
+<!-- ================= S23 분기점 (판서) ================= -->
+<section class="slide" data-cue="⭐ 제일 중요한 단어 — 두 속도가 만나는 지점. '이 고비만 잘 넘기면?'">
+  <div class="kicker"><span class="chn">CH 05</span>정리 — 그리고 제일 중요한 단어</div>
+  <div style="flex:1;display:flex;gap:50px;align-items:center">
+    <div style="flex:1">
+      <div class="h3">로봇이 일하면 → <span class="rd">일자리 ↓</span> <span class="dimtx">(무섭죠?)</span></div>
+      <div class="h3 step" style="margin-top:18px">그런데 동시에 → <span class="cy">물가 ↓</span></div>
+      <div class="step pop" style="margin-top:36px">
+        <div class="panseo"><div class="plabel">두 속도가 만나는 지점</div>
+          <div class="ptext">『 분기점 』</div></div>
+      </div>
+      <div class="body dimtx step" style="margin-top:26px">이 고비만 잘 넘기면… 어떤 세상이 올까요?</div>
+    </div>
+    <div class="step" style="flex:1.1">
+      <svg viewBox="0 0 520 360" style="width:100%">
+        <line x1="50" y1="310" x2="500" y2="310" stroke="#2a3a55" stroke-width="2"/>
+        <line x1="50" y1="310" x2="50" y2="30" stroke="#2a3a55" stroke-width="2"/>
+        <path class="drawpath" pathLength="1" d="M70 70 C 180 90, 300 170, 470 250" fill="none" stroke="#f87171" stroke-width="6" stroke-linecap="round"/>
+        <path class="drawpath" pathLength="1" style="transition-delay:.7s" d="M70 160 C 200 190, 330 230, 470 300" fill="none" stroke="#22d3ee" stroke-width="6" stroke-linecap="round"/>
+        <text x="90" y="55" fill="#fca5a5" font-size="22" font-weight="700">일자리 ↓</text>
+        <text x="90" y="150" fill="#7dd3fc" font-size="22" font-weight="700">물가 ↓</text>
+        <circle cx="322" cy="196" r="12" fill="none" stroke="#fb923c" stroke-width="4"/>
+        <circle cx="322" cy="196" r="4" fill="#fb923c"/>
+        <text x="342" y="180" fill="#fdba74" font-size="26" font-weight="900">분기점</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S24 직업이 취미 ================= -->
+<section class="slide center" data-cue="'먹고살기 위해 → 재미있어서' — 오프닝의 예고를 회수하는 순간">
+  <div class="kicker" style="text-align:center"><span class="chn">CH 05</span>분기점을 넘으면</div>
+  <div class="h3 dimtx">먹을 것, 입을 것, 살 곳이 너무 싸져서 — 굶어 죽을 걱정이 없는 세상</div>
+  <div style="margin-top:52px;display:flex;gap:36px;align-items:center;justify-content:center">
+    <div class="h2 strike">"먹고살기 위해" 일한다</div>
+    <div class="h1 cy step">→</div>
+    <div class="h2 step"><span class="or">"재미있어서"</span> 일한다</div>
+  </div>
+  <div class="step pop" style="margin-top:56px">
+    <div class="panseo" style="border-color:rgba(251,146,60,.6)"><div class="ptext" style="font-size:52px">직업이 <span class="or">취미</span>가 되는 세상</div></div>
+  </div>
+</section>
+
+<!-- ================= S25 2036년 아침 (30초 상상) ================= -->
+<section class="slide dawn" data-cue="⭐ '눈 감고 30초' — 타이머 켜고 천천히 낭독. 조용한 목소리로">
+  <img class="bgimg" src="images/s25_2036morning.png" alt="" onerror="this.remove()" style="opacity:.3">
+  <div class="stars">
+    <i style="top:8%;left:12%"></i><i style="top:16%;left:34%;animation-delay:.7s"></i><i style="top:6%;left:58%;animation-delay:1.4s"></i>
+    <i style="top:20%;left:76%;animation-delay:.3s"></i><i style="top:11%;left:90%;animation-delay:1s"></i><i style="top:26%;left:52%;animation-delay:1.8s"></i>
+  </div>
+  <div class="kicker"><span class="chn">CH 05</span>눈을 감고, 30초만 상상해 봅시다</div>
+  <div style="flex:1;display:flex;gap:60px;align-items:center">
+    <div style="flex:1.3">
+      <div class="h2">2036년, 아침입니다 🌅</div>
+      <div class="body step" style="margin-top:30px">로봇이 만든 아침밥이 — 지금 <b class="or">삼각김밥 값</b>이에요.</div>
+      <div class="body step" style="margin-top:18px">학교에선 <b class="cy">AI 선생님</b>이 내 속도에 딱 맞춰 가르쳐줘요.</div>
+      <div class="body step" style="margin-top:18px">그래서 <b>오후 시간이 통째로</b> 비어요.</div>
+      <div class="body step" style="margin-top:18px">아무도 여러분한테, 뭘 하라고 하지 않아요.</div>
+    </div>
+    <div class="step" style="flex:none"><div class="timer" data-timer="30"></div></div>
+  </div>
+</section>
+
+<!-- ================= S26 핵심 질문 ================= -->
+<section class="slide dark center" data-cue="⭐ 2~3명 답 받기. '게임이요!' → '하는 사람? 만드는 사람?' 한 번 더 파기">
+  <div class="h1 serif" style="font-size:70px">그 <span class="cy">텅 빈 오후</span>에,<br>여러분은 뭘 할 거예요?</div>
+  <div class="step" style="margin-top:70px;display:flex;gap:44px;align-items:center;justify-content:center">
+    <div class="card" style="text-align:center;padding:24px 36px">
+      <div class="dimtx" style="font-size:20px">할아버지 · 할머니 세대</div>
+      <div class="h3" style="margin-top:8px">"뭐 먹고살래?"</div>
+    </div>
+    <div class="h2 cy">→</div>
+    <div class="card glowo" style="text-align:center;padding:24px 36px">
+      <div class="dimtx" style="font-size:20px">여러분 세대 — 첫 세대</div>
+      <div class="h3 or" style="margin-top:8px">"뭐 하면서 살면 재미있을까?"</div>
+    </div>
+  </div>
+  <div class="h3 step" style="margin-top:60px">미래를 무서워하지 말고 — <span class="cy">지켜보고, 이해하고, 준비하기.</span></div>
+</section>
+
+<!-- ================= S27 보급 로드맵 ================= -->
+<section class="slide" data-cue="'얼마나 로봇 시장이 커질지 눈에 보이시죠?' — 영상은 선택 재생">
+  <div class="kicker"><span class="chn">CH 06</span>클로징 — 로봇은 이렇게 퍼집니다</div>
+  <div style="flex:1;display:flex;gap:52px;align-items:center">
+    <div class="flow" style="flex:1.2">
+      <div class="card fstep step"><div class="fnum">1</div><div><div class="ftx">🏭 공장 · 대기업부터 도입</div><div class="fsub">더 싸게 만들고, 더 싸게 팔 수 있으니까</div></div></div>
+      <div class="card fstep step"><div class="fnum">2</div><div><div class="ftx">📉 모든 물건값이 싸지기 시작</div></div></div>
+      <div class="card fstep step"><div class="fnum">3</div><div><div class="ftx">🤖 로봇 가격 자체도 하락</div></div></div>
+      <div class="card fstep step glowc"><div class="fnum">4</div><div><div class="ftx cy">🏠 1인 1로봇 — 가사 도우미 시대</div><div class="fsub">여러분 대학 졸업쯤, 빨래·설거지는 로봇이</div></div></div>
+    </div>
+    <div style="flex:none" class="step">
+      <div class="yt sm" data-id="vibNjdbtaEM" data-cap="▶ 테슬라 옵티머스 — 공장에서 일하는 모습"></div>
+      <div class="ytext"><a href="https://www.youtube.com/watch?v=vibNjdbtaEM" target="_blank">새 탭에서 열기</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S28 누가 만들죠? ================= -->
+<section class="slide" data-cue="질문 3연발 → 학생 입에서 '로봇공학자요!' 나오게 하고 공개">
+  <div class="botgrid">🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖🤖</div>
+  <div class="kicker"><span class="chn">CH 06</span>쌍쌍바 200원의 세상 — 로봇이 수억 대 필요합니다</div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px">
+    <div class="h2 step">그 수억 대의 로봇… <span class="cy">누가 만들죠?</span></div>
+    <div class="h2 step"><span class="cy">누가 고치죠?</span></div>
+    <div class="h2 step">이상하게 움직이면, 누가 <span class="or">"어디서 어긋났지?"</span> 찾아내죠?</div>
+    <div class="step pop" style="margin-top:22px">
+      <div class="panseo" style="border-color:rgba(251,146,60,.65);background:rgba(20,14,8,.9)">
+        <div class="ptext" style="font-size:58px;color:var(--orange)">로봇공학자 🛠️</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S29 피날레 ================= -->
+<section class="slide dark" data-cue="마무리 → 바로 인간 로봇 게임으로 연결">
+  <div style="flex:1;display:flex;gap:60px;align-items:center">
+    <div style="flex:1.3">
+      <div class="body dimtx">로봇이 넘쳐나는 세상에서 제일 귀해지는 사람은,<br>로봇을 무서워하는 사람도, 경쟁하는 사람도 아닌 —<br><b style="color:var(--txt)">로봇을 이해하고, 만들고, 부릴 줄 아는 사람.</b></div>
+      <div class="quote serif step" style="font-size:42px;margin-top:40px">로봇은 <span class="cy">200만 대씩</span> 찍어낼 수 있지만,<br><span class="or">로봇공학자</span>는 찍어낼 수 없다.</div>
+      <div class="h2 step" style="margin-top:48px">지금부터 — <span class="cy">로봇공학자 체험 시작!</span> 🚀<br><span class="dimtx" style="font-size:24px;font-weight:400">다음 : 인간 로봇 게임 → mBot 조립</span></div>
+    </div>
+    <div class="imgbox" style="flex:.8;height:480px">
+      <img class="ai" src="images/s29_engineer.png" alt="" onerror="this.parentElement.classList.add('noimg')">
+      <div class="fallback">
+        <svg width="280" height="380" viewBox="0 0 200 280">
+          <g fill="none" stroke="#fb923c" stroke-width="4" stroke-linecap="round" opacity=".9">
+            <circle cx="70" cy="90" r="22"/>
+            <path d="M70 112 v70 M70 130 l-30 26 M70 130 l38 -18"/>
+            <path d="M70 182 l-20 60 M70 182 l20 60"/>
+          </g>
+          <g fill="none" stroke="#22d3ee" stroke-width="4" stroke-linecap="round" opacity=".9">
+            <rect x="122" y="96" width="52" height="44" rx="12"/>
+            <circle cx="138" cy="116" r="5" fill="#22d3ee" stroke="none"/>
+            <circle cx="158" cy="116" r="5" fill="#22d3ee" stroke="none"/>
+            <rect x="118" y="148" width="60" height="66" rx="14"/>
+          </g>
+          <path d="M104 108 l14 -4" stroke="#eaf2fb" stroke-width="4" stroke-linecap="round"/>
+          <text x="100" y="266" text-anchor="middle" font-size="16" fill="#8aa0b8">"나 오늘 로봇 만들었어"</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S30 로봇의 3대 부품 (이론40분 #14) ================= -->
+<section class="slide" data-cue="게임·mBot의 핵심 개념 — 카드 하나씩 공개하며 몸에 비유">
+  <div class="kicker"><span class="chn">GAME</span>로봇의 3대 부품</div>
+  <div class="h2" style="text-align:center">로봇을 뜯어보면 딱 셋</div>
+  <div style="flex:1;display:flex;gap:26px;align-items:center;justify-content:center">
+    <div class="card glowo step pop" style="width:330px">
+      <svg viewBox="0 0 160 100" style="height:90px;display:block;margin-bottom:12px" role="img" aria-label="초음파 센서">
+        <rect x="18" y="22" width="104" height="56" rx="9" fill="rgba(251,146,60,.12)" stroke="#fb923c" stroke-width="3"/>
+        <circle cx="48" cy="50" r="17" fill="rgba(251,146,60,.18)" stroke="#fb923c" stroke-width="3"/>
+        <circle cx="92" cy="50" r="17" fill="rgba(251,146,60,.18)" stroke="#fb923c" stroke-width="3"/>
+        <circle cx="48" cy="50" r="6" fill="#fb923c"/><circle cx="92" cy="50" r="6" fill="#fb923c"/>
+        <path d="M126 34 Q140 50 126 66" fill="none" stroke="#facc15" stroke-width="3"/>
+        <path d="M134 26 Q154 50 134 74" fill="none" stroke="#facc15" stroke-width="3" opacity=".55"/>
+        <line x1="45" y1="78" x2="45" y2="90" stroke="#94a3b8" stroke-width="3"/>
+        <line x1="63" y1="78" x2="63" y2="90" stroke="#94a3b8" stroke-width="3"/>
+        <line x1="81" y1="78" x2="81" y2="90" stroke="#94a3b8" stroke-width="3"/>
+        <line x1="99" y1="78" x2="99" y2="90" stroke="#94a3b8" stroke-width="3"/>
+      </svg>
+      <span class="tag c-sense">① 센서 · SENSE</span>
+      <div class="h3">눈 · 귀 · 피부</div>
+      <div class="dimtx" style="font-size:21px;margin-top:6px">거리 · 빛 · 소리를 잰다</div>
+    </div>
+    <div class="card glowb step pop" style="width:330px">
+      <svg viewBox="0 0 160 100" style="height:90px;display:block;margin-bottom:12px" role="img" aria-label="제어기 보드">
+        <rect x="14" y="18" width="132" height="64" rx="9" fill="rgba(96,165,250,.12)" stroke="#60a5fa" stroke-width="3"/>
+        <rect x="62" y="38" width="40" height="30" rx="4" fill="rgba(96,165,250,.35)" stroke="#60a5fa" stroke-width="3"/>
+        <text x="82" y="58" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">MCU</text>
+        <line x1="62" y1="45" x2="55" y2="45" stroke="#60a5fa" stroke-width="2"/>
+        <line x1="62" y1="53" x2="55" y2="53" stroke="#60a5fa" stroke-width="2"/>
+        <line x1="62" y1="61" x2="55" y2="61" stroke="#60a5fa" stroke-width="2"/>
+        <line x1="102" y1="45" x2="109" y2="45" stroke="#60a5fa" stroke-width="2"/>
+        <line x1="102" y1="53" x2="109" y2="53" stroke="#60a5fa" stroke-width="2"/>
+        <line x1="102" y1="61" x2="109" y2="61" stroke="#60a5fa" stroke-width="2"/>
+        <rect x="20" y="26" width="16" height="11" rx="2" fill="#facc15"/>
+        <rect x="20" y="44" width="16" height="11" rx="2" fill="#4ade80"/>
+        <rect x="20" y="62" width="16" height="11" rx="2" fill="#60a5fa"/>
+        <rect x="124" y="30" width="16" height="11" rx="2" fill="#fb923c"/>
+        <rect x="124" y="55" width="16" height="11" rx="2" fill="#a855f7"/>
+      </svg>
+      <span class="tag c-think">② 제어기 · THINK</span>
+      <div class="h3">뇌</div>
+      <div class="dimtx" style="font-size:21px;margin-top:6px">센서 값을 받아 "뭘 할지" 결정</div>
+    </div>
+    <div class="card glowg step pop" style="width:330px">
+      <svg viewBox="0 0 160 100" style="height:90px;display:block;margin-bottom:12px" role="img" aria-label="모터와 바퀴">
+        <rect x="12" y="34" width="48" height="34" rx="8" fill="rgba(74,222,128,.15)" stroke="#4ade80" stroke-width="3"/>
+        <line x1="18" y1="42" x2="18" y2="60" stroke="#4ade80" stroke-width="2" opacity=".6"/>
+        <line x1="26" y1="42" x2="26" y2="60" stroke="#4ade80" stroke-width="2" opacity=".6"/>
+        <line x1="60" y1="51" x2="78" y2="51" stroke="#94a3b8" stroke-width="5"/>
+        <circle cx="112" cy="51" r="34" fill="rgba(74,222,128,.1)" stroke="#4ade80" stroke-width="4"/>
+        <circle cx="112" cy="51" r="11" fill="rgba(74,222,128,.35)" stroke="#4ade80" stroke-width="3"/>
+        <line x1="112" y1="20" x2="112" y2="40" stroke="#4ade80" stroke-width="3"/>
+        <line x1="112" y1="62" x2="112" y2="82" stroke="#4ade80" stroke-width="3"/>
+        <line x1="81" y1="51" x2="101" y2="51" stroke="#4ade80" stroke-width="3"/>
+        <line x1="123" y1="51" x2="143" y2="51" stroke="#4ade80" stroke-width="3"/>
+        <path d="M112 9 A42 42 0 0 1 150 40" fill="none" stroke="#facc15" stroke-width="3" marker-end="url(#am-wheel)"/>
+        <defs><marker id="am-wheel" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#facc15"/></marker></defs>
+      </svg>
+      <span class="tag c-act">③ 액추에이터 · ACT</span>
+      <div class="h3">근육</div>
+      <div class="dimtx" style="font-size:21px;margin-top:6px">모터 · 바퀴 · 팔</div>
+    </div>
+  </div>
+  <div class="step" style="text-align:center;margin-bottom:10px">
+    <div class="body">오늘 실습 : <b class="c-sense">초음파 센서(눈)</b> → <b class="c-think">mCore(뇌)</b> → <b class="c-act">모터(근육)</b>를 전부 여러분이 연결 🔧</div>
+  </div>
+</section>
+
+<!-- ================= S31 여러분도 로봇 (이론40분 #8) ================= -->
+<section class="slide" data-cue="'지금 그 안에 타고 계십니다' — 공 잡기 예시, 마지막에 다 같이 몸 짚기">
+  <div class="kicker"><span class="chn">GAME</span>감지 → 생각 → 행동</div>
+  <div class="h2">여러분은 이미 로봇을 한 대씩 갖고 있습니다</div>
+  <div class="body dimtx" style="margin-top:10px">지금 그 안에 타고 계십니다. 친구가 던진 공을 잡을 때 :</div>
+  <div style="flex:1;display:flex;gap:26px;align-items:center;justify-content:center">
+    <div class="card glowo step pop" style="width:330px;text-align:center">
+      <span class="tag c-sense">SENSE · 감지</span>
+      <div style="font-size:54px">👀</div>
+      <div class="h3" style="margin-top:8px">눈이 공을 본다</div>
+      <div class="dimtx" style="font-size:20px;margin-top:6px">눈 · 귀 · 피부</div>
+    </div>
+    <div class="card glowb step pop" style="width:330px;text-align:center">
+      <span class="tag c-think">THINK · 생각</span>
+      <div style="font-size:54px">🧠</div>
+      <div class="h3" style="margin-top:8px">뇌가 판단한다</div>
+      <div class="dimtx" style="font-size:20px;margin-top:6px">"오른쪽으로 손 뻗자"</div>
+    </div>
+    <div class="card glowg step pop" style="width:330px;text-align:center">
+      <span class="tag c-act">ACT · 행동</span>
+      <div style="font-size:54px">💪</div>
+      <div class="h3" style="margin-top:8px">근육이 움직인다</div>
+      <div class="dimtx" style="font-size:20px;margin-top:6px">팔 · 다리</div>
+    </div>
+  </div>
+  <div class="step" style="text-align:center;margin-bottom:10px">
+    <div class="panseo" style="padding:18px 36px"><div class="ptext" style="font-size:30px">한 번만 같이 — <span class="c-sense">감지(눈)</span> · <span class="c-think">생각(머리)</span> · <span class="c-act">행동(팔)</span> 📢</div></div>
+  </div>
+</section>
+
+<!-- ================= S32 하나라도 빠지면? (이론40분 #15) ================= -->
+<section class="slide" data-cue="유머 포인트 — '용감하지만 곧 벽과 인사합니다' 살리기">
+  <div class="kicker"><span class="chn">GAME</span>로봇의 3대 부품</div>
+  <div class="h2">하나라도 빠지면?</div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    <ul class="dlist">
+      <li class="step"><b class="c-sense">센서가 없으면</b> — 눈 감은 채 전진하는 로봇. 용감하지만, 곧 벽과 인사합니다 💥</li>
+      <li class="step"><b class="c-think">제어기가 없으면</b> — 센서가 "벽!"이라고 외쳐도 아무도 듣지 않습니다</li>
+      <li class="step"><b class="c-act">액추에이터가 없으면</b> — 생각은 완벽한데 몸이 없는 로봇. 그건 그냥 계산기입니다 🧮</li>
+    </ul>
+    <div class="h3 step" style="margin-top:48px;text-align:center"><span class="cy">셋이 함께 돌아가야</span> 로봇입니다.</div>
+  </div>
+</section>
+
+<!-- ================= S33 역할극 타이틀 (이론40분 #30) ================= -->
+<section class="slide center" data-cue="⭐ 역할 선언 시작 — '너희 팀은 로봇 한 대다' (생략 금지)">
+  <div class="kicker" style="text-align:center"><span class="chn">GAME</span>인간 로봇 게임</div>
+  <div class="h1" style="font-size:80px">여러분이 직접<br><span class="cy">로봇</span>이 됩니다 🤖</div>
+</section>
+
+<!-- ================= S34 인간로봇 3인조 규칙 (이론40분 #31) ================= -->
+<section class="slide" data-cue="역할별 시범 한 번씩 — 센서는 숫자로, 몸은 시킨 것만">
+  <div class="kicker"><span class="chn">GAME</span>역할 규칙 — 인간로봇 3인조</div>
+  <div style="flex:1;display:flex;gap:26px;align-items:center;justify-content:center">
+    <div class="card glowo" style="width:330px;text-align:center">
+      <span class="tag c-sense">센서</span>
+      <div style="font-size:54px">🗣️</div>
+      <div class="h3" style="margin-top:8px">말로만 보고</div>
+      <div class="dimtx" style="font-size:21px;margin-top:8px">"전방 3걸음에 책상!"<br>숫자로, 정확하게</div>
+    </div>
+    <div class="card glowb" style="width:330px;text-align:center">
+      <span class="tag c-think">제어기 (뇌)</span>
+      <div style="font-size:54px">🧠</div>
+      <div class="h3" style="margin-top:8px">명령만</div>
+      <div class="dimtx" style="font-size:21px;margin-top:8px">"두 걸음 직진!"<br>"멈춰!" "왼쪽으로!"</div>
+    </div>
+    <div class="card glowg" style="width:330px;text-align:center">
+      <span class="tag c-act">액추에이터 (몸)</span>
+      <div style="font-size:54px">🙈</div>
+      <div class="h3" style="margin-top:8px">눈 감고 실행</div>
+      <div class="dimtx" style="font-size:21px;margin-top:8px">명령 그대로만<br>스스로 판단 금지!</div>
+    </div>
+  </div>
+  <div class="step" style="text-align:center;margin-bottom:10px">
+    <div class="body" style="color:#fde68a">⚠ 센서가 대충 보고하면("어… 뭐가 있어요") 로봇은 벽에 부딪힙니다</div>
+  </div>
+</section>
+
+<!-- ================= S35 실격 규칙 (이론40분 #32) ================= -->
+<section class="slide" data-cue="하나씩 공개하며 '진짜 로봇처럼!' — 안전 규칙 겸용">
+  <div class="kicker"><span class="chn">GAME</span>실격 규칙</div>
+  <div class="h2">액추에이터(몸) — 이러면 <span class="rd">실격</span></div>
+  <div style="flex:1;display:flex;gap:20px;align-items:center;justify-content:center">
+    <div class="card glowr step pop" style="width:250px;text-align:center">
+      <div style="font-size:48px">🧠</div><span class="tag rd">실격 ①</span>
+      <div class="h3" style="font-size:27px">스스로 판단</div>
+      <div class="dimtx" style="font-size:19px;margin-top:8px">명령 없이 혼자 움직이면 실격<br>모터는 시킨 것만 한다</div>
+    </div>
+    <div class="card glowr step pop" style="width:250px;text-align:center">
+      <div style="font-size:48px">💥</div><span class="tag rd">실격 ②</span>
+      <div class="h3" style="font-size:27px">장애물에 충돌</div>
+      <div class="dimtx" style="font-size:19px;margin-top:8px">벽 · 책상 · 다른 로봇에<br>부딪히면 실격</div>
+    </div>
+    <div class="card glowr step pop" style="width:250px;text-align:center">
+      <div style="font-size:48px">🤬</div><span class="tag rd">실격 ③</span>
+      <div class="h3" style="font-size:27px">욕설 금지</div>
+      <div class="dimtx" style="font-size:19px;margin-top:8px">욕이나 험한 말을 하면<br>즉시 실격</div>
+    </div>
+    <div class="card glowr step pop" style="width:250px;text-align:center">
+      <div style="font-size:48px">✋</div><span class="tag rd">실격 ④</span>
+      <div class="h3" style="font-size:27px">손 충돌</div>
+      <div class="dimtx" style="font-size:19px;margin-top:8px">물건 집을 때 책상에<br>손이 부딪혀도 실격</div>
+    </div>
+  </div>
+  <div class="step" style="text-align:center;margin-bottom:10px">
+    <div class="body">진짜 로봇처럼 — <b>명령대로, 정확하게, 안전하게.</b> 어기면 "로봇 고장" = <b class="rd">실격!</b></div>
+  </div>
+</section>
+
+<!-- ================= S36 라운드 1 (이론40분 #33) ================= -->
+<section class="slide" data-cue="안전 확인(동선 정리) 후 타이머 클릭으로 시작 — 강사는 3장면 몰래 수집">
+  <div class="kicker"><span class="chn">GAME · ROUND 1</span>라운드 1</div>
+  <div style="flex:1;display:flex;gap:60px;align-items:center">
+    <div style="flex:1.3">
+      <div class="h2">미션 : <span class="or">반대편 의자</span>까지,<br><span class="rd">충돌 없이</span> 🎯</div>
+      <div class="body dimtx" style="margin-top:34px">🛡️ 안전 : 액추에이터는 천천히 ·<br>"충돌!" 소리가 나면 전원 즉시 정지</div>
+    </div>
+    <div style="flex:none">
+      <div class="timer" data-timer="120" data-manual></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S37 역할극 정리 (이론40분 #35) ================= -->
+<section class="slide" data-cue="답 받고 하나씩 공개 — '너희가 방금 로봇이었다'로 연결">
+  <div class="kicker"><span class="chn">GAME · 정리</span>디브리핑</div>
+  <div class="h2">어느 역할이 제일 어려웠나요?</div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    <ul class="dlist">
+      <li class="step">액추에이터, 답답했죠? — <b>로봇 모터가 딱 그렇습니다.</b> 명령한 것만, 그대로만</li>
+      <li class="step">센서의 "전방 3걸음!" — <b class="c-sense">오늘 오후, 초음파 센서가 똑같은 일을 합니다</b></li>
+      <li class="step">차이는 하나 — 초음파 센서는 이 보고를 <b class="cy">1초에 수십 번, 불평 없이</b> 합니다</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ---------- HUD ---------- -->
+<div id="hud">
+  <div id="hudrow"><div id="cue"></div><div id="pageno"></div></div>
+  <div id="pbar"><div id="pfill"></div></div>
+</div>
+<div id="navbtns"><button id="bprev">‹</button><button id="bnext">›</button></div>
+
+</div></div>
+
+<script>
+(function(){
+const stage=document.getElementById('stage');
+const slides=[...document.querySelectorAll('.slide')];
+const pfill=document.getElementById('pfill'), pageno=document.getElementById('pageno'), cue=document.getElementById('cue');
+let cur=0;
+
+/* ---- scale stage to viewport ---- */
+function fit(){
+  const s=Math.min(innerWidth/1280, innerHeight/720);
+  stage.style.transform='scale('+s+')';
+  stage.style.transformOrigin='center center';
+}
+addEventListener('resize',fit); fit();
+
+/* ---- effects ---- */
+function countUp(el){
+  const target=+el.dataset.count, dur=+(el.dataset.dur||1700), t0=performance.now();
+  cancelAnimationFrame(el._raf);
+  (function f(t){
+    const p=Math.min(1,(t-t0)/dur), v=Math.round(target*(1-Math.pow(1-p,3)));
+    el.textContent=v.toLocaleString('ko-KR');
+    if(p<1) el._raf=requestAnimationFrame(f);
+  })(t0);
+}
+function fmtT(s){
+  if(s>=60){const m=Math.floor(s/60),ss=s%60;return ('0'+m).slice(-2)+':'+('0'+ss).slice(-2);}
+  return String(s);
+}
+function timerIdleLabel(el){return el.hasAttribute('data-manual')?'클릭 = 시작':'클릭 = 다시 시작'}
+function initTimer(el){
+  const secs=+el.dataset.timer;
+  el.innerHTML='<svg viewBox="0 0 100 100"><circle class="tbg" cx="50" cy="50" r="44"/>'+
+    '<circle class="tfg" cx="50" cy="50" r="44" pathLength="1"/></svg>'+
+    '<div class="tnum">'+fmtT(secs)+'</div><div class="tlabel">'+timerIdleLabel(el)+'</div>';
+  const num=el.querySelector('.tnum');
+  if(secs>=60){num.style.fontSize='50px';num.style.top='92px';}
+  el.addEventListener('click',function(e){e.stopPropagation();startTimer(el);});
+}
+function startTimer(el){
+  const secs=+el.dataset.timer;
+  const fg=el.querySelector('.tfg'), num=el.querySelector('.tnum'), lab=el.querySelector('.tlabel');
+  clearInterval(el._iv); el.classList.remove('done');
+  lab.textContent='진행 중…'; num.textContent=fmtT(secs); fg.style.strokeDashoffset=0;
+  const end=performance.now()+secs*1000;
+  el._iv=setInterval(function(){
+    let rem=(end-performance.now())/1000;
+    if(rem<=0){
+      clearInterval(el._iv); el.classList.add('done');
+      num.textContent='0'; lab.textContent='⏰ 시간 종료!'; fg.style.strokeDashoffset=1;
+      return;
+    }
+    num.textContent=fmtT(Math.ceil(rem));
+    fg.style.strokeDashoffset=(1-rem/secs);
+  },100);
+}
+function resetTimer(el){
+  clearInterval(el._iv); el.classList.remove('done');
+  const num=el.querySelector('.tnum'), lab=el.querySelector('.tlabel'), fg=el.querySelector('.tfg');
+  if(num){num.textContent=fmtT(+el.dataset.timer); lab.textContent=timerIdleLabel(el); fg.style.strokeDashoffset=0;}
+}
+/* run effects inside a container (a revealed step, or slide-level scope) */
+function runFX(scope,slideLevel){
+  const pick=function(sel){
+    return [...scope.querySelectorAll(sel)].filter(function(e){
+      return slideLevel ? !e.closest('.step') : true;
+    });
+  };
+  pick('[data-count]').forEach(countUp);
+  pick('.drawpath').forEach(function(p){requestAnimationFrame(function(){p.classList.add('go')})});
+  pick('.bar').forEach(function(b){requestAnimationFrame(function(){b.classList.add('go')})});
+  pick('.timer').filter(function(t){return !t.hasAttribute('data-manual')}).forEach(startTimer);
+}
+function resetFX(slide){
+  slide.querySelectorAll('[data-count]').forEach(function(e){cancelAnimationFrame(e._raf);e.textContent='0';});
+  slide.querySelectorAll('.drawpath').forEach(function(p){p.classList.remove('go')});
+  slide.querySelectorAll('.bar').forEach(function(b){b.classList.remove('go')});
+  slide.querySelectorAll('.timer').forEach(resetTimer);
+  /* stop any playing video: rebuild thumbnail */
+  slide.querySelectorAll('.yt').forEach(buildYT);
+}
+
+/* ---- youtube click-to-play ---- */
+function buildYT(el){
+  const id=el.dataset.id, cap=el.dataset.cap||'';
+  el.innerHTML='<img class="thumb" src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" alt="">'+
+    '<div class="playbtn"></div>'+(cap?'<div class="ytcap">'+cap+'</div>':'');
+  el.onclick=function(e){
+    e.stopPropagation();
+    el.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+
+      '?autoplay=1&rel=0" frameborder="0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';
+    el.onclick=function(ev){ev.stopPropagation();};
+  };
+}
+document.querySelectorAll('.yt').forEach(buildYT);
+document.querySelectorAll('.timer').forEach(initTimer);
+
+/* ---- slide engine ---- */
+function stepsOf(s){return [...s.querySelectorAll('.step')]}
+function goto(i,revealAll){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  const old=slides[cur];
+  if(old!==slides[i]){resetFX(old); stepsOf(old).forEach(function(st){st.classList.remove('on')});}
+  old.classList.remove('active');
+  cur=i;
+  const s=slides[cur];
+  s.classList.add('active');
+  stepsOf(s).forEach(function(st){st.classList.toggle('on',!!revealAll)});
+  runFX(s,true);
+  if(revealAll) stepsOf(s).forEach(function(st){runFX(st,false)});
+  hud();
+}
+function setDelay(st,sec){
+  st.style.transitionDelay=sec?sec+'s':'';
+  const inner=st.querySelector('.inner');
+  if(inner) inner.style.transitionDelay=sec?sec+'s':'';
+}
+function next(){
+  const s=slides[cur];
+  const hidden=stepsOf(s).find(function(st){return !st.classList.contains('on')});
+  if(hidden){
+    const chain=hidden.dataset.chain;
+    if(chain){
+      /* 같은 체인의 남은 스텝을 한 번에, 시차를 두고 연쇄 공개 */
+      const members=stepsOf(s).filter(function(st){
+        return st.dataset.chain===chain && !st.classList.contains('on')});
+      members.forEach(function(st,i){setDelay(st,i*0.35); st.classList.add('on'); runFX(st,false);});
+      setTimeout(function(){members.forEach(function(st){setDelay(st,0)})}, members.length*350+800);
+      return;
+    }
+    hidden.classList.add('on'); runFX(hidden,false); return;
+  }
+  if(cur<slides.length-1) goto(cur+1,false);
+}
+function prev(){
+  const s=slides[cur];
+  const shown=stepsOf(s).filter(function(st){return st.classList.contains('on')});
+  if(shown.length){
+    const last=shown[shown.length-1], chain=last.dataset.chain;
+    if(chain){
+      shown.filter(function(st){return st.dataset.chain===chain})
+        .forEach(function(st){setDelay(st,0); st.classList.remove('on')});
+      return;
+    }
+    last.classList.remove('on'); return;
+  }
+  if(cur>0) goto(cur-1,true);
+}
+function hud(){
+  pfill.style.width=((cur+1)/slides.length*100)+'%';
+  pageno.textContent=(cur+1)+' / '+slides.length;
+  const c=slides[cur].dataset.cue;
+  cue.innerHTML=c?'<b>강사 큐</b> · '+c:'';
+}
+
+/* ---- input ---- */
+let numbuf='';
+addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();next();}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev();}
+  else if(e.key==='Home'){goto(0,false);}
+  else if(e.key==='End'){goto(slides.length-1,true);}
+  else if(e.key==='f'||e.key==='F'){
+    if(document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }
+  else if(e.key==='c'||e.key==='C'){document.body.classList.toggle('showcue');}
+  else if(/^[0-9]$/.test(e.key)){numbuf+=e.key;}
+  else if(e.key==='Enter'&&numbuf){goto(parseInt(numbuf,10)-1,false);numbuf='';}
+  else if(e.key==='Escape'){numbuf='';}
+});
+stage.addEventListener('click',function(e){
+  if(e.target.closest('.yt,.timer,a,button,iframe')) return;
+  next();
+});
+document.getElementById('bnext').addEventListener('click',function(e){e.stopPropagation();next();});
+document.getElementById('bprev').addEventListener('click',function(e){e.stopPropagation();prev();});
+
+/* deep link: slides.html#7 → 7번 슬라이드부터 (스텝 모두 공개) */
+const h=parseInt(location.hash.slice(1),10);
+if(h>=1&&h<=slides.length) goto(h-1,true); else goto(0,false);
+addEventListener('hashchange',function(){
+  const n=parseInt(location.hash.slice(1),10);
+  if(n>=1&&n<=slides.length) goto(n-1,true);
+});
+})();
+</script>
+</body>
+</html>
